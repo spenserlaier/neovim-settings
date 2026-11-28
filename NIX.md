@@ -169,6 +169,8 @@ report their own turn state while their CLI remains open.
 
 Claude Code runs hooks from `~/.claude/settings.json` after you accept its
 workspace trust prompt. Use `/hooks` in Claude Code to inspect the hooks.
+Home Manager merges the tmux hooks and plugin defaults into that writable file
+on activation. Claude Code can save `/effort` and other user preferences there.
 In the managed Fish shell, `codex` reads the Codex UI's terminal status reports
 from its own tmux pane. It works with the shared daemon and with `--no-daemon`.
 It uses tmux's pane output pipe while Codex is open and leaves any existing
