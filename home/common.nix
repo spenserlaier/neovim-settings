@@ -230,7 +230,6 @@
     };
     "kitty/current-theme.conf".source = ../kitty/current-theme.conf;
     "kitty/open-actions.conf".source = ../kitty/open-actions.conf;
-    "kitty/kitty.conf.bak".source = ../kitty/kitty.conf.bak;
     "nvim".source = ../nvim;
   };
 }
