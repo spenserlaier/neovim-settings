@@ -15,11 +15,11 @@ alias cd="z"
 
 alias cat="bat"
 
-function ls
+function ls --description 'eza with icons and clickable links'
     command eza --hyperlink --icons=auto $argv
 end
 
-function nvim
+function nvim --description 'Bare: pick a file (recent first) to open; with arguments: plain nvim'
     # If arguments are passed (e.g., nvim filename.txt), just open it normally.
     if count $argv > /dev/null
         command nvim $argv
@@ -72,7 +72,7 @@ function __nvim_picker --description 'Toggle filename and content search before 
     end
 end
 
-function atuin_or_complete
+function __atuin_or_complete --description 'Tab: Atuin history on an empty line, completion otherwise'
     set cmd (commandline -b)
     if test -z "$cmd"
         _atuin_search
@@ -215,7 +215,7 @@ for mode in insert default
     bind -M $mode \caF __tmux_sessionizer
 end
 
-bind -M insert \t atuin_or_complete
+bind -M insert \t __atuin_or_complete
 bind -M insert \cn accept-autosuggestion
 set -gx CARAPACE_BRIDGES 'zsh,fish,bash,inshellisense'
 set -gx CARAPACE_EXCLUDES jj

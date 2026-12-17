@@ -1,5 +1,4 @@
-# Autosource virtualenv; Workaround for nvim
-function nvimvenv
+function nvimvenv --description 'Run nvim inside the active Python virtualenv'
   if test -e "$VIRTUAL_ENV"; and test -f "$VIRTUAL_ENV/bin/activate.fish"
     source "$VIRTUAL_ENV/bin/activate.fish"
     command nvim $argv # Run nvim program, ignore functions, builtins and aliases

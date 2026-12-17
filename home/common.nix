@@ -1,5 +1,10 @@
 { lib, pkgs, ... }:
 
+let
+  # Marks a command written in this repository. INSTALLED.md lists these
+  # with their descriptions (see scripts/inventory.py).
+  repoCommand = description: lib.addMetaAttrs { inherit description; repoCommand = true; };
+in
 {
   imports = [ ./fonts.nix ./opencode.nix ./sioyek.nix ./tmux-task-indicator.nix ];
 
@@ -36,9 +41,9 @@
   home.packages = with pkgs; [
     bat
     carapace
-    (writeShellScriptBin "cheat-sheet" ''
+    (repoCommand "Print selected tmux shortcuts" (writeShellScriptBin "cheat-sheet" ''
       exec ${python3}/bin/python3 ${../scripts/cheat-sheet.py} ${../tmux/common.conf} "$@"
-    '')
+    ''))
     clang
     clang-tools
     (callPackage ./codex-package.nix { })
@@ -49,14 +54,14 @@
     fx
     gnumake
     jj-starship
-    (writeScriptBin "jjr" ''
+    (repoCommand "Review the current jj change by file or hunk, with diff previews (jjr -h)" (writeScriptBin "jjr" ''
       #!${python3}/bin/python3
       ${builtins.readFile ../scripts/jjr.py}
-    '')
-    (writeScriptBin "jj-remote-prompt" ''
+    ''))
+    (repoCommand "Starship helper: print the nearby remote jj bookmarks row" (writeScriptBin "jj-remote-prompt" ''
       #!${python3}/bin/python3
       ${builtins.readFile ../starship/jj-remote-prompt.py}
-    '')
+    ''))
     jq
     lazygit
     # pdfinfo/pdftotext for opi previews.

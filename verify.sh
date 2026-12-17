@@ -9,6 +9,9 @@ nix eval --raw 'path:.#homeConfigurations."spenser@macos".activationPackage.drvP
 nix eval --raw 'path:.#homeConfigurations."spenser@linux".activationPackage.drvPath' >/dev/null
 nix eval --raw 'path:.#homeConfigurations."spenser@linux-kde".activationPackage.drvPath' >/dev/null
 
+echo "Checking INSTALLED.md matches the configuration..."
+python3 scripts/inventory.py --check
+
 case "$(uname -s)-$(uname -m)" in
   Darwin-arm64)
     home_target='spenser@macos'

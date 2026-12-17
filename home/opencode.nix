@@ -22,6 +22,10 @@
         ]
         ++ lib.optionals stdenv.hostPlatform.isLinux [ procps ];
       text = builtins.readFile ../scripts/opencode-local.sh;
+      meta = {
+        description = "OpenCode using the desktop's Ollama model over an SSH tunnel";
+        repoCommand = true;
+      };
     })
   ];
 }

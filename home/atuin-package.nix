@@ -33,5 +33,8 @@ pkgs.stdenvNoCC.mkDerivation {
     runHook postInstall
   '';
 
-  meta.mainProgram = "atuin";
+  meta = {
+    inherit (pkgs.atuin.meta) description homepage license;
+    mainProgram = "atuin";
+  };
 }

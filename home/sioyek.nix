@@ -11,6 +11,7 @@ let
   linuxSioyek = pkgs.symlinkJoin {
     name = "sioyek-${pkgs.sioyek.version}";
     paths = [ pkgs.sioyek ];
+    inherit (pkgs.sioyek) meta;
     nativeBuildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
       wrapProgram "$out/bin/sioyek" \

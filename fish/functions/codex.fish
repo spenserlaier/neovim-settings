@@ -1,4 +1,4 @@
-function codex
+function codex --description 'Codex CLI, reporting its state to the tmux status bar'
     if not set -q TMUX[1] TMUX_PANE[1]; or not isatty stdout
         command codex $argv
         return $status
