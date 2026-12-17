@@ -93,6 +93,7 @@ if result.stdout:
 ''')
         for name in ("tmux", "fzf"):
             (directory / name).chmod(0o755)
+        (directory / "vi-fzf").symlink_to(ROOT / "scripts/vi-fzf.py")
 
         def picker(*args, answer=""):
             return subprocess.check_output(

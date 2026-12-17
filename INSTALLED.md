@@ -24,7 +24,7 @@ Commands written in this repository, including Fish functions.
 | `opencode-local` | OpenCode using the desktop's Ollama model over an SSH tunnel | `home/opencode.nix`, `scripts/opencode-local.sh` |
 | `opi` | Fuzzy-find documents and open them in the default viewer | `fish/functions/opi.fish` |
 | `rgi` | Interactive ripgrep with fzf + bat preview | `fish/interactive.fish` |
-| `vi_fzf` | fzf with basic normal/insert modes | `fish/functions/vi_fzf.fish` |
+| `vi-fzf` | fzf with vi-style insert/normal modes; every picker here uses it | `home/common.nix`, `scripts/vi-fzf.py` |
 | `y` | Yazi file manager; on quit, the shell moves to Yazi's directory | Home Manager |
 
 ### Shell aliases
@@ -187,7 +187,6 @@ Each is a read-only link into the Nix store; edit the repository copy instead.
 - `~/.config/fish/config.fish`
 - `~/.config/fish/functions/codex.fish`
 - `~/.config/fish/functions/opi.fish`
-- `~/.config/fish/functions/vi_fzf.fish`
 - `~/.config/fish/functions/y.fish`
 - `~/.config/fish/tmux-picker.fish`
 - `~/.config/fish/tmux-sessionizer.fish`

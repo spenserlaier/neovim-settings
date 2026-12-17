@@ -104,7 +104,7 @@ function __nvim_files --description 'Project files, with existing Neovim history
 end
 
 function __file_picker --description 'Shared filename picker with preview'
-    vi_fzf \
+    vi-fzf \
         --preview 'bat --color=always --style=numbers -- {}' \
         --preview-window 'right,60%,border-left,<100(down,60%,border-top)' \
         --bind 'ctrl-/:toggle-preview' $argv
@@ -129,7 +129,7 @@ function __rgi --description 'Content picker with caller-specific Enter action'
         set options --print-query --expect=ctrl-g
     end
 
-    vi_fzf \
+    vi-fzf \
         --ansi \
         --disabled \
         --query "$initial_query" \

@@ -20,19 +20,22 @@ ROOT = Path(__file__).resolve().parents[1]
 def check(keys, expected, options="", query="", status=0, rows=("alpha", "beta", "jki/")):
     with tempfile.TemporaryDirectory(prefix="vi-fzf-") as temporary:
         directory = Path(temporary)
+        bin_directory = directory / "bin"
+        bin_directory.mkdir()
+        (bin_directory / "vi-fzf").symlink_to(ROOT / "scripts/vi-fzf.py")
         output = directory / "output"
         script = directory / "picker.fish"
         script.write_text(
-            f"source {shlex.quote(str(ROOT / 'fish/functions/vi_fzf.fish'))}\n"
             "printf '%s\\n' " + " ".join(shlex.quote(row) for row in rows)
-            + " | vi_fzf --reverse --no-clear "
+            + " | vi-fzf --reverse --no-clear "
             f"--query {shlex.quote(query)} {options} > {shlex.quote(str(output))}\n"
             "exit $status\n"
         )
         pid, terminal = pty.fork()
         if pid == 0:
             fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", 30, 140, 0, 0))
-            os.environ.update(TERM="xterm-256color", FZF_DEFAULT_OPTS="")
+            os.environ.update(TERM="xterm-256color", FZF_DEFAULT_OPTS="",
+                              PATH=f"{bin_directory}:{os.environ['PATH']}")
             os.environ.pop("FZF_DEFAULT_OPTS_FILE", None)
             os.execvp("fish", ["fish", "--no-config", str(script)])
 

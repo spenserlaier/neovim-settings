@@ -28,7 +28,7 @@ Shortcuts (also in `cheat-sheet fish`):
 ## Pickers
 
 `nvim`, `rgi`, `fdi`, `opi`, and the tmux session/window pickers share one
-fzf wrapper, `vi_fzf`, with basic vi modes:
+fzf wrapper, `vi-fzf` (`scripts/vi-fzf.py`), with basic vi modes:
 
 - They start in insert mode (typing filters).
 - Esc switches to normal mode: `j`/`k` move, `i` or `/` go back to typing, Esc

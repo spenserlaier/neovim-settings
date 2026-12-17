@@ -23,8 +23,6 @@ if contains -- "$mode" --preview-session --preview-window
     exit $status
 end
 
-source (status dirname)/functions/vi_fzf.fish
-
 set tab (printf '\t')
 set preview_script (string escape -- (status filename))
 set preview_command "fish $preview_script --preview-window {1}"
@@ -77,7 +75,7 @@ while true
     if test (count $rows) -eq 0
         exit 0
     end
-    set selected (printf '%s\n' $rows | vi_fzf --reverse \
+    set selected (printf '%s\n' $rows | vi-fzf --reverse \
         --ansi --delimiter '\t' --with-nth=2.. --prompt="$prompt" --header="$header" \
         --preview="$preview_command" --preview-window='right,65%,border-left,<100(down,65%,border-top)' \
         --bind='ctrl-/:toggle-preview' --query="$query" $picker_options)

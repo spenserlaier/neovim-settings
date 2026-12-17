@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Browse the current jj change using the shared vi_fzf picker."""
+"""Browse the current jj change using the shared vi-fzf picker."""
 
 import argparse
 import json
@@ -120,7 +120,7 @@ def pick(entries, mode, query, selected, state):
     other = "files" if mode == "hunks" else "hunks"
     helper = shlex.join([sys.executable, str(Path(__file__).resolve()), "--preview", state]) + " {1}"
     command = [
-        "fish", "-c", "vi_fzf $argv", "--", *common,
+        "vi-fzf", *common,
         "--query", query, "--print-query", "--expect=ctrl-g,ctrl-o,enter",
         "--prompt", f"{mode}> ",
         "--header", f"{mode.upper()} · Ctrl-G: {other} · Enter: diff · Ctrl-O: nvim · Ctrl-/: preview",

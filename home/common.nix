@@ -54,6 +54,10 @@ in
     fx
     gnumake
     jj-starship
+    (repoCommand "fzf with vi-style insert/normal modes; every picker here uses it" (writeScriptBin "vi-fzf" ''
+      #!${python3}/bin/python3
+      ${builtins.readFile ../scripts/vi-fzf.py}
+    ''))
     (repoCommand "Review the current jj change by file or hunk, with diff previews (jjr -h)" (writeScriptBin "jjr" ''
       #!${python3}/bin/python3
       ${builtins.readFile ../scripts/jjr.py}
@@ -210,7 +214,6 @@ in
   };
 
   xdg.configFile = {
-    "fish/functions/vi_fzf.fish".source = ../fish/functions/vi_fzf.fish;
     "fish/functions/opi.fish".source = ../fish/functions/opi.fish;
     "fish/tmux-sessionizer.fish" = {
       source = ../fish/tmux-sessionizer.fish;

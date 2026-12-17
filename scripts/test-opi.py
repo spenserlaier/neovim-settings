@@ -37,6 +37,7 @@ def run(keys, system="Darwin"):
         log = directory / "opened"
         stubs = directory / "bin"
         stubs.mkdir()
+        (stubs / "vi-fzf").symlink_to(ROOT / "scripts/vi-fzf.py")
         for opener in ("open", "xdg-open"):
             stub = stubs / opener
             stub.write_text(f"#!/bin/sh\nfor f; do printf '%s\\n' \"$f\" >> {shlex.quote(str(log))}; done\n")
@@ -47,7 +48,6 @@ def run(keys, system="Darwin"):
         uname.chmod(0o755)
         script = directory / "picker.fish"
         script.write_text(
-            f"source {shlex.quote(str(ROOT / 'fish/functions/vi_fzf.fish'))}\n"
             f"source {shlex.quote(str(ROOT / 'fish/functions/opi.fish'))}\n"
             f"cd {shlex.quote(str(library))}\n"
             "opi\n"

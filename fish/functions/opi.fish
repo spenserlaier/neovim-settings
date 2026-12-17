@@ -9,7 +9,7 @@ function opi --description 'Fuzzy-find documents and open them in the default vi
 
     # Enter keeps the picker open, so several books can be opened in turn.
     fd --type f --extension pdf --extension epub --extension djvu --extension mobi --extension cbz \
-        | vi_fzf --multi \
+        | vi-fzf --multi \
         --with-shell 'sh -c' \
         --query "$initial_query" \
         --prompt 'open> ' \
