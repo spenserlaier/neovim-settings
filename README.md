@@ -5,7 +5,7 @@ jj/git, Starship, and assorted command-line tools, installed the same way on
 macOS and Linux.
 
 - **What's installed:** [INSTALLED.md](INSTALLED.md) (generated, always current)
-- **How each tool is set up, in detail:** [NIX.md](NIX.md)
+- **How each part works, in detail:** [docs/](#other-documents)
 
 ## How it works
 
@@ -54,7 +54,7 @@ The checkout can live anywhere.
 4. Log out and back in.
 
 **Bazzite** needs `/nix` set up by hand first. `install.sh` stops and points you
-to the steps in [NIX.md](NIX.md#bazzite-x86-64).
+to the steps in [docs/install.md](docs/install.md#bazzite).
 
 ### After either install
 
@@ -66,7 +66,7 @@ to the steps in [NIX.md](NIX.md#bazzite-x86-64).
 - **Neovim:** the first `nvim` launch downloads the remaining plugins. This
   needs a network connection.
 - **Sign-ins:** run `codex` once to log in. `opencode-local` needs the desktop
-  SSH key at `~/.ssh/id_ed25519_desktop` (details in [NIX.md](NIX.md#local-ai-client)).
+  SSH key at `~/.ssh/id_ed25519_desktop` (details in [docs/opencode.md](docs/opencode.md)).
 - **Using jj in the checkout:** `jj git init --colocate`
 
 ## Day to day
@@ -109,7 +109,14 @@ e.g. `python3 scripts/test-jjr.py`.
 
 ## Other documents
 
-- [NIX.md](NIX.md): detailed notes on each tool's setup
+- [docs/install.md](docs/install.md): installing in detail, Bazzite, GPU drivers, updating
+- [docs/shell.md](docs/shell.md): Fish, pickers (`nvim`, `rgi`, `fdi`, `opi`), vi mode, Yazi
+- [docs/tmux.md](docs/tmux.md): sessions, Quick Jump, status bar markers
+- [docs/jj.md](docs/jj.md): `jjr`, jj aliases, workspaces, the prompt
+- [docs/neovim.md](docs/neovim.md): what Nix vs lazy.nvim installs, plugin versions
+- [docs/kitty.md](docs/kitty.md): Kitty, link opening, fonts, colors
+- [docs/desktop.md](docs/desktop.md): Sioyek, Thunderbird, KDE settings
+- [docs/opencode.md](docs/opencode.md): OpenCode with the desktop's model
 - [nvim/RACKET.md](nvim/RACKET.md): optional Racket support
-- [BAZZITE_NIX_MIGRATION_PLAN.md](BAZZITE_NIX_MIGRATION_PLAN.md): record of the
-  Bazzite migration (historical)
+- [docs/bazzite-migration-log.md](docs/bazzite-migration-log.md): record of the
+  Bazzite migration (historical; mentions since-removed tools such as Ranger)

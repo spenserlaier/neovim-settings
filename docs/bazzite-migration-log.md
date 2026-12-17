@@ -3,7 +3,7 @@
 Updated 2026-09-25. This records the checkpoints and reboots used for the
 Bazzite migration. The guarded `./install.sh` now requires the tested,
 host-visible Determinate Nix installation before activating Home Manager on
-Bazzite. See [NIX.md](NIX.md) for the reusable installation path.
+Bazzite. See [install.md](install.md#bazzite) for the reusable installation path.
 
 ## Current state
 
@@ -206,7 +206,7 @@ Bazzite and refuses to run the ordinary multi-user Nix installer. It requires
 the writable host `/nix` mount backed by `/var/home/nix`, runs `./verify.sh`,
 builds the matching activation package, dry runs it, and then activates it.
 The script's executable bit was fixed, and `./install.sh` completed successfully
-on this host. [NIX.md](NIX.md) documents the tested Bazzite path and the
+on this host. NIX.md (now [install.md](install.md#bazzite)) documented the tested Bazzite path and the
 checkpoint 4 backup/rollback location.
 
 The original `master` history was merged into `nix-migration`. The Fish merge

@@ -12,7 +12,7 @@ in
   home.stateVersion = "26.05";
 
   # Let Nix-installed graphical programs use the host's Mesa drivers on
-  # non-NixOS Linux. Run the printed setup command once per host; see NIX.md.
+  # non-NixOS Linux. Run the printed setup command once per host; see docs/install.md.
   targets.genericLinux.gpu.enable = pkgs.stdenv.hostPlatform.isLinux;
 
   # Use Readline/libedit editing in Python instead of the newer PyREPL.

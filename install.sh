@@ -40,7 +40,7 @@ fi
 if [[ "$is_bazzite" == true ]]; then
   if ! command -v nix >/dev/null 2>&1; then
     echo 'Bazzite requires the Determinate ostree Nix installation before Home Manager activation.' >&2
-    echo 'Follow the Bazzite instructions in NIX.md; the ordinary multi-user installer is not suitable here.' >&2
+    echo 'Follow the Bazzite instructions in docs/install.md; the ordinary multi-user installer is not suitable here.' >&2
     exit 1
   fi
 
