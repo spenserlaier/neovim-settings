@@ -1,7 +1,20 @@
 # tmux
 
-Configured in `tmux/common.conf`. The pickers and Quick Jump are Fish scripts
-in `fish/tmux-*.fish`. The prefix is **Ctrl-a**.
+Configured in `tmux/common.conf`. The prefix is **Ctrl-a**.
+
+The helper programs are Python, in `tmux/scripts/`; each file starts with an
+explanation of how it works:
+
+| File | Command | Does |
+| --- | --- | --- |
+| `pick.py` | `tmux-pick` | Session, window, and directory pickers |
+| `jump.py` | `tmux-jump` | Quick Jump and window colors |
+| `task_indicator.py` | `~/.config/tmux/task-indicator` | Status markers for agents and window visits |
+| `codex_status.py` | `~/.config/tmux/codex-status` | Reads Codex's status reports |
+
+`fish/tmux-status.fish` reports shell commands to the status bar. It calls tmux
+directly rather than a helper, because it runs around every command you type.
+`scripts/test-tmux.py` tests all of it against a separate tmux server.
 
 Run `cheat-sheet tmux` for the annotated shortcuts, or see
 [INSTALLED.md](../INSTALLED.md#shortcuts).
@@ -66,7 +79,8 @@ The marker before each window name shows what is happening in it:
 | `✓` | Finished (stays until you visit the window) |
 | `!` | Failed |
 
-Fish reports foreground commands. Claude Code and Codex report their own turns:
+Fish reports foreground commands (`fish/tmux-status.fish`). Claude Code and
+Codex report their own turns, through `tmux/scripts/task_indicator.py`:
 
 - Claude Code through hooks that Home Manager merges into
   `~/.claude/settings.json` on activation (view them with `/hooks`). Other

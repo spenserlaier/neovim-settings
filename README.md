@@ -90,7 +90,8 @@ that git already tracks, which misses jj working-copy changes and new files.
 | Installed packages, Git settings, which files get linked | `home/common.nix` |
 | Fish: aliases, `nvim`/`rgi`/`fdi` pickers, key bindings | `fish/interactive.fish` |
 | Fish functions installed on their own (`opi`, `codex`) | `fish/functions/` (and list them in `home/common.nix`) |
-| tmux settings and shortcuts | `tmux/common.conf`; its pickers are `fish/tmux-*.fish` |
+| tmux settings and shortcuts | `tmux/common.conf` |
+| tmux pickers, Quick Jump, status markers (Python) | `tmux/scripts/`; shell-command reporting in `fish/tmux-status.fish` |
 | Neovim settings and keymaps | `nvim/lua/config/` |
 | Neovim plugins (one file per topic: lsp, telescope, git, …) | `nvim/lua/plugins/` ([docs/neovim.md](docs/neovim.md#where-things-are)) |
 | Neovim language servers and Tree-sitter parsers | `programs.neovim` in `home/common.nix` |

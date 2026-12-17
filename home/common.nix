@@ -6,7 +6,7 @@ let
   repoCommand = description: lib.addMetaAttrs { inherit description; repoCommand = true; };
 in
 {
-  imports = [ ./fonts.nix ./opencode.nix ./sioyek.nix ./tmux-task-indicator.nix ];
+  imports = [ ./fonts.nix ./opencode.nix ./sioyek.nix ./tmux.nix ];
 
   # Keep this at the version used for the first Home Manager activation.
   home.stateVersion = "26.05";
@@ -105,7 +105,8 @@ in
           set -gx PATH "$HOME/.nix-profile/bin" (string match -v -- "$HOME/.nix-profile/bin" $PATH)
         end
       '';
-      interactiveShellInit = builtins.readFile ../fish/interactive.fish;
+      interactiveShellInit =
+        builtins.readFile ../fish/interactive.fish + "\n" + builtins.readFile ../fish/tmux-status.fish;
     };
 
     git = {
@@ -215,22 +216,6 @@ in
 
   xdg.configFile = {
     "fish/functions/opi.fish".source = ../fish/functions/opi.fish;
-    "fish/tmux-sessionizer.fish" = {
-      source = ../fish/tmux-sessionizer.fish;
-      executable = true;
-    };
-    "fish/tmux-picker.fish" = {
-      source = ../fish/tmux-picker.fish;
-      executable = true;
-    };
-    "fish/tmux-window-colors.fish" = {
-      source = ../fish/tmux-window-colors.fish;
-      executable = true;
-    };
-    "fish/tmux-window-hints.fish" = {
-      source = ../fish/tmux-window-hints.fish;
-      executable = true;
-    };
     "kitty/kitty.conf" = {
       text = builtins.replaceStrings
         [ "font_size 24" ]

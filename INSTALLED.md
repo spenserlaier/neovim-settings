@@ -24,6 +24,8 @@ Commands written in this repository, including Fish functions.
 | `opencode-local` | OpenCode using the desktop's Ollama model over an SSH tunnel | `home/opencode.nix`, `scripts/opencode-local.sh` |
 | `opi` | Fuzzy-find documents and open them in the default viewer | `fish/functions/opi.fish` |
 | `rgi` | Interactive ripgrep with fzf + bat preview | `fish/interactive.fish` |
+| `tmux-jump` | tmux Quick Jump (Ctrl-a Space) and window colors; run by tmux | `home/tmux.nix`, `tmux/scripts/jump.py` |
+| `tmux-pick` | Fuzzy pickers for tmux sessions, windows, and project directories | `home/tmux.nix`, `tmux/scripts/pick.py` |
 | `vi-fzf` | fzf with vi-style insert/normal modes; every picker here uses it | `home/common.nix`, `scripts/vi-fzf.py` |
 | `y` | Yazi file manager; on quit, the shell moves to Yazi's directory | Home Manager |
 
@@ -188,10 +190,6 @@ Each is a read-only link into the Nix store; edit the repository copy instead.
 - `~/.config/fish/functions/codex.fish`
 - `~/.config/fish/functions/opi.fish`
 - `~/.config/fish/functions/y.fish`
-- `~/.config/fish/tmux-picker.fish`
-- `~/.config/fish/tmux-sessionizer.fish`
-- `~/.config/fish/tmux-window-colors.fish`
-- `~/.config/fish/tmux-window-hints.fish`
 - `~/.config/git/config`
 - `~/.config/jj/config.toml`
 - `~/.config/kate/debugger/dap.json` (Linux (KDE) only)

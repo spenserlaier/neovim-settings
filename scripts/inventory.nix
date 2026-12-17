@@ -7,6 +7,7 @@ let
     name = name p;
     description = p.meta.description or "";
     repoCommand = p.meta.repoCommand or false;
+    repoSource = p.meta.repoSource or "";
   };
   # Some removed program modules throw when their options are read.
   enabled = n: let r = builtins.tryEval (config.programs.${n}.enable or false); in r.success && r.value == true;

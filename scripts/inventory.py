@@ -170,7 +170,9 @@ def render(evaluations: dict[str, dict], problems: Problems) -> str:
     rows = []
     for name, package in sorted(packages.items()):
         if package["repoCommand"]:
-            rows.append([f"`{name}`", summary(package["description"]), defined_in(name),
+            source = package["repoSource"]
+            where = defined_in(name) + (f", `{source}`" if source else "")
+            rows.append([f"`{name}`", summary(package["description"]), where,
                          platforms(package_targets[name])])
     for name, description, path in fish_functions(problems):
         rows.append([f"`{name}`", summary(description), f"`{path}`", ""])

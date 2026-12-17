@@ -155,66 +155,19 @@ function fdi --description 'Fuzzy file picker with fzf + bat preview'
         --bind 'ctrl-o:become(nvim -- {})'
 end
 
-function __tmux_sessionizer
-    fish "$__fish_config_dir/tmux-sessionizer.fish" $argv
+function __tmux_pick --description 'Run tmux-pick from the prompt, then redraw it'
+    tmux-pick $argv
     commandline -f repaint
 end
 
-function __tmux_foreground_command --argument-names line
-    # A trailing ampersand backgrounds the command when it has an even number of preceding backslashes.
-    not string match -qr '(^|[^\\\\])(?:\\\\\\\\)*&\s*$' -- "$line"
-end
-
-function __tmux_task_start --on-event fish_preexec
-    if not set -q TMUX[1] TMUX_PANE[1]; or set -q fish_private_mode
-        return
-    end
-    if __tmux_foreground_command "$argv[1]"
-        "$__fish_config_dir/../tmux/task-indicator" task-start
-    end
-end
-
-function __tmux_note_command --on-event fish_postexec
-    set -l command_status $status
-    if not set -q TMUX[1] TMUX_PANE[1]; or test -z "$TMUX_PANE"; or set -q fish_private_mode
-        return
-    end
-    if __tmux_foreground_command "$argv[1]"
-        "$__fish_config_dir/../tmux/task-indicator" task-end "$command_status"
-    end
-
-    # Tokenize without evaluating the command. Retain only names and known subcommands.
-    set -l words
-    printf '%s\n' "$argv[1]" | read --tokenize --array words
-    while contains -- "$words[1]" command builtin exec time env sudo
-        set -e words[1]
-    end
-    if string match -q '*=*' -- "$words[1]"
-        return
-    end
-    set -l program (string replace -r '^.*/' '' -- "$words[1]")
-    if not string match -qr '^[a-zA-Z0-9_.][a-zA-Z0-9_.+-]*$' -- "$program"
-        return
-    end
-    set -l label "$program"
-    switch "$program:$words[2]"
-        case git:diff git:log git:status git:add git:commit git:push git:pull git:fetch git:switch git:rebase \
-            jj:diff jj:log jj:status jj:describe jj:new jj:edit jj:rebase jj:git \
-            nix:build nix:develop nix:run nix:flake nix:fmt nix:eval \
-            cargo:build cargo:check cargo:run cargo:test \
-            npm:run npm:test npm:install pnpm:run pnpm:test pnpm:install \
-            uv:run uv:sync uv:pip
-            set label "$program $words[2]"
-    end
-    command tmux set-option -qp -t "$TMUX_PANE" @last_shell_command "$label" 2>/dev/null
-end
+# Shell command reporting for the tmux status bar is in fish/tmux-status.fish.
 
 # Match the tmux prefix shortcuts when starting from a plain Fish shell.
 for mode in insert default
     # CHEAT_SHEET_ENTRY: tmux | Attach to an existing session (outside tmux)
-    bind -M $mode \caf '__tmux_sessionizer --sessions'
+    bind -M $mode \caf '__tmux_pick sessions'
     # CHEAT_SHEET_ENTRY: tmux | Pick a directory and open or create its session (outside tmux)
-    bind -M $mode \caF __tmux_sessionizer
+    bind -M $mode \caF '__tmux_pick directories'
 end
 
 # CHEAT_SHEET_ENTRY: Editing | Atuin history search on an empty line, completion otherwise

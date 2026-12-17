@@ -1,4 +1,5 @@
-"""Integration checks using an isolated tmux server; requires tmux, fish, fzf."""
+"""Integration checks for tmux/scripts and fish/tmux-status.fish, on an isolated
+tmux server; requires tmux, fish, and fzf."""
 
 import json
 import fcntl
@@ -30,14 +31,16 @@ def check(codex_only=False):
         rows = directory / "rows"
         config_dir = directory / ".config" / "fish"
         config_dir.mkdir(parents=True)
-        (config_dir / "tmux-window-colors.fish").symlink_to(
-            ROOT / "fish/tmux-window-colors.fish")
-        (config_dir / "tmux-window-hints.fish").symlink_to(
-            ROOT / "fish/tmux-window-hints.fish")
+        # The same commands Home Manager installs (home/tmux.nix), as wrappers.
+        def wrapper(path, script):
+            path.write_text(f"#!/bin/sh\nexec {shlex.quote(sys.executable)} "
+                            f"{shlex.quote(str(ROOT / 'tmux/scripts' / script))} \"$@\"\n")
+            path.chmod(0o755)
+        wrapper(directory / "tmux-pick", "pick.py")
+        wrapper(directory / "tmux-jump", "jump.py")
         indicator = config_dir.parent / "tmux" / "task-indicator"
         indicator.parent.mkdir()
-        indicator.write_text("#!/bin/sh\n" + (ROOT / "scripts/tmux-task-indicator.sh").read_text())
-        indicator.chmod(0o755)
+        wrapper(indicator, "task_indicator.py")
         real_jump = directory / "real-jump"
         env = dict(os.environ, HOME=str(directory),
                    PATH=f"{directory}:{os.environ['PATH']}",
@@ -97,7 +100,7 @@ if result.stdout:
 
         def picker(*args, answer=""):
             return subprocess.check_output(
-                ["fish", "--no-config", str(ROOT / "fish/tmux-picker.fish"), *args],
+                [str(directory / "tmux-pick"), *args],
                 env=env, text=True, input=answer)
 
         def delete(query, answer):
@@ -105,7 +108,7 @@ if result.stdout:
             env['PICKER_DELETE'] = '1'
             Path(env['PICKER_ACTION_FILE']).unlink(missing_ok=True)
             try:
-                return picker('--sessions', answer=answer)
+                return picker('sessions', answer=answer)
             finally:
                 env.pop('PICKER_DELETE')
 
@@ -122,34 +125,34 @@ if result.stdout:
                 time.sleep(0.02)
 
             env["PICKER_QUERY"] = f"{ROOT.name} (session 10)"
-            picker("--sessions")
+            picker("sessions")
             assert json.loads(log.read_text().splitlines()[-1]) == ["attach-session", "-t", sid]
             assert "team app" in rows.read_text()
             assert str(ROOT) in rows.read_text()
             env["TMUX"] = f"{socket},0,0"
             env["TMUX_PANE"] = tmux("display-message", "-p", "-t", sid, "#{pane_id}")
             env["PICKER_QUERY"] = "team app"
-            picker("--sessions")
+            picker("sessions")
             assert json.loads(log.read_text().splitlines()[-1])[0] == "switch-client"
             before = log.read_text()
             env["PICKER_QUERY"] = "NO_SUCH_SESSION"
-            picker("--sessions")
+            picker("sessions")
             assert log.read_text() == before
             env["PICKER_QUERY"] = "second"
-            picker("--windows")
+            picker("windows")
             assert json.loads(log.read_text().splitlines()[-1])[0] == "select-window", rows.read_text()
             assert "team app" not in rows.read_text()
-            assert "PICKER_CONTENT" in picker("--preview-window", wid)
-            preview = picker("--preview-session", sid)
+            assert "PICKER_CONTENT" in picker("preview-window", wid)
+            preview = picker("preview-session", sid)
             assert "second" in preview and "PICKER_CONTENT" in preview
             assert tmux("list-sessions", "-F", "#{session_name}").splitlines() == ["10", "team app"]
 
             # Parse the repository config on this isolated server as well.
             tmux("source-file", str(ROOT / "tmux/common.conf"))
             bindings = tmux("list-keys", "-T", "prefix")
-            assert "--windows" in bindings, bindings
-            assert "--sessions" in bindings, bindings
-            assert "tmux-window-hints.fish" in bindings, bindings
+            assert "tmux-pick windows" in bindings, bindings
+            assert "tmux-pick sessions" in bindings, bindings
+            assert "tmux-jump start" in bindings, bindings
             assert any("-r -T prefix n" in line and "next-window" in line
                        for line in bindings.splitlines()), bindings
             assert any("-r -T prefix p" in line and "previous-window" in line
@@ -163,7 +166,7 @@ if result.stdout:
             assert "@window_accent" in tmux("show-options", "-gw", "-v",
                                              "window-status-format")
             env["PICKER_QUERY"] = "second"
-            picker("--windows")
+            picker("windows")
             assert "\x1b[" in rows.read_text() and "●" in rows.read_text()
             third = tmux("new-window", "-d", "-t", sid, "-P", "-F",
                          "#{window_id}", "-n", "third", "-c", str(directory), "sleep 120")
@@ -206,11 +209,7 @@ os.execv(sys.executable, ["codex", "-c", {reports!r}])
 ''')
             fake_codex.chmod(0o755)
             status_reader = indicator.with_name("codex-status")
-            status_reader.write_text("#!/bin/sh\nexec " + shlex.join([
-                sys.executable,
-                str(ROOT / "scripts/codex-tmux.py"), TMUX, str(indicator),
-            ]) + ' "$@"\n')
-            status_reader.chmod(0o755)
+            wrapper(status_reader, "codex_status.py")
             function = shlex.quote(str(ROOT / "fish/functions/codex.fish"))
             codex_pane = tmux("new-window", "-d", "-P", "-F", "#{pane_id}", "-t", sid,
                               "env", f"PATH={env['PATH']}", f"XDG_CONFIG_HOME={config_dir.parent}",
@@ -289,13 +288,36 @@ os.execv(sys.executable, ["codex", "-c", {reports!r}])
                     pane = tmux("display-message", "-p", "-t", second, "#{pane_id}")
                     subprocess.run([str(indicator), *args], env=dict(env, TMUX_PANE=pane), check=True)
 
+                def shell(hook, line, status=0):
+                    """Run a fish/tmux-status.fish hook as fish would around a command."""
+                    pane = tmux("display-message", "-p", "-t", second, "#{pane_id}")
+                    # fish --no-config starts in private mode, which the hooks skip.
+                    script = ("set -e fish_private_mode; "
+                              f"source {shlex.quote(str(ROOT / 'fish/tmux-status.fish'))}; "
+                              f"{'true' if status == 0 else 'false'}; {hook} {shlex.quote(line)}")
+                    subprocess.run(["fish", "--no-config", "-c", script],
+                                   env=dict(env, TMUX_PANE=pane), check=True)
+
+                def label():
+                    return tmux("display-message", "-p", "-t", second, "#{@last_shell_command}")
+
                 def icon():
                     return tmux("display-message", "-p", "-t", second, "#{E:@status_task_icon}")
 
-                task("task-start")
+                shell("__tmux_task_start", "sleep 1 &")
+                assert icon() == "●", "a background command is not reported"
+                shell("__tmux_task_start", "git diff --stat")
                 assert icon() == "◐"
-                task("task-end", "1")
+                shell("__tmux_task_end", "git diff --stat", status=1)
                 assert icon() == "!"
+                assert label() == "git diff", label()
+                shell("__tmux_task_end", "sudo FOO=1 make")
+                assert label() == "git diff", "an assignment is not recorded as a command"
+                shell("__tmux_task_end", "env nix build .")
+                assert label() == "nix build", label()
+                shell("__tmux_task_end", "./run.sh", status=1)
+                assert label() == "run.sh" and icon() == "!", (label(), icon())
+                tmux("set-option", "-p", "-t", second, "@last_shell_command", "nix build")
                 task("agent-idle")
                 assert icon() == "●"
                 task("agent-start")
@@ -344,7 +366,7 @@ os.execv(sys.executable, ["codex", "-c", {reports!r}])
                 wait_for(lambda: json.loads(log.read_text().splitlines()[-1])[0], "display-popup")
                 popup = json.loads(log.read_text().splitlines()[-1])
                 assert popup[:5] == ["display-popup", "-c", client_tty, "-t", f"{sid}:"]
-                assert "--windows" in popup[-1]
+                assert popup[-1] == "tmux-pick windows", popup
 
                 start_jump()
                 close_jump(b"a")
@@ -408,7 +430,8 @@ os.execv(sys.executable, ["codex", "-c", {reports!r}])
                 wait_for(lambda: tmux("show-options", "-qv", "-t", sid, "@jump_client"), "")
             finally:
                 if not os.waitpid(pid, os.WNOHANG)[0]:
-                    os.kill(pid, signal.SIGTERM)
+                    # SIGKILL: an attached client may ignore SIGTERM, hiding the real failure.
+                    os.kill(pid, signal.SIGKILL)
                     os.waitpid(pid, 0)
                 os.close(terminal)
                 real_jump.unlink()

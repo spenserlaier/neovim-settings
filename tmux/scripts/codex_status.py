@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
-"""Read Codex's pane-local OSC 7501 status reports for the tmux indicator."""
+"""Feed Codex's own status reports to the tmux status bar markers.
+
+Codex's terminal UI writes its state (idle, working, blocked, done, error) as
+OSC 7501 escape sequences. `start` attaches a reader to the pane's output with
+tmux pipe-pane; the reader (`watch`) turns each state change into a
+task_indicator event. `stop` ends the reader when Codex exits. The `codex` Fish
+function (fish/functions/codex.fish) runs start and stop around Codex.
+
+Installed as ~/.config/tmux/codex-status.
+
+Usage: codex-status start | stop ADDRESS | watch ADDRESS
+"""
 
 import os
 import re
@@ -11,6 +22,8 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+
+import task_indicator
 
 
 STATUS = re.compile(
@@ -26,7 +39,7 @@ ACTIONS = {
 }
 
 
-def watch(address, tmux, indicator):
+def watch(address):
     pane = os.environ["TMUX_PANE"]
     pending = b""
     previous = None
@@ -54,17 +67,17 @@ def watch(address, tmux, indicator):
                         if state == b"idle" and previous in (b"done", b"error"):
                             continue
                         if state != previous:
-                            subprocess.run([indicator, ACTIONS[state]], check=False)
+                            task_indicator.report(ACTIONS[state], pane)
                             previous = state
                     # Retain only enough of the tail for a split escape sequence.
                     pending = pending[end:][-128:]
     finally:
         if previous is not None:
-            subprocess.run([indicator, "agent-exit"], check=False)
+            task_indicator.report("agent-exit", pane)
         # Tmux may keep an output-only pipe after its reader exits, until
         # the next write. Close our pipe without touching a replacement.
         subprocess.run([
-            tmux, "if-shell", "-F", "-t", pane,
+            "tmux", "if-shell", "-F", "-t", pane,
             f"#{{==:#{{pane_pipe_pid}},{os.getpid()}}}",
             shlex.join(["pipe-pane", "-t", pane]),
         ], stderr=subprocess.DEVNULL, check=False)
@@ -74,17 +87,17 @@ def watch(address, tmux, indicator):
             control.close()
 
 
-def start(tmux, indicator):
+def start():
     pane = os.environ["TMUX_PANE"]
     directory = Path(tempfile.mkdtemp(prefix="codex-tmux-", dir="/tmp"))
     address = str(directory / "status")
     command = "exec " + shlex.join([
         "/usr/bin/env", f"TMUX={os.environ['TMUX']}", f"TMUX_PANE={pane}",
-        sys.executable, str(Path(__file__).resolve()), tmux, indicator, "watch", address,
+        sys.executable, str(Path(__file__).resolve()), "watch", address,
     ]).replace("%", "%%").replace("#", "##")
     pipe = shlex.join(["pipe-pane", "-O", "-t", pane, command])
     result = subprocess.run(
-        [tmux, "if-shell", "-F", "-t", pane, "#{==:#{?pane_pipe,1,0},0}",
+        ["tmux", "if-shell", "-F", "-t", pane, "#{==:#{?pane_pipe,1,0},0}",
          f"{pipe} ; display-message -p started"], capture_output=True, text=True, check=False,
     )
     if result.returncode == 0 and result.stdout.strip() == "started":
@@ -112,10 +125,12 @@ def stop(address):
 
 
 if __name__ == "__main__":
-    tmux, indicator, action, *args = sys.argv[1:]
-    if action == "start":
-        start(tmux, indicator)
-    elif action == "stop":
-        stop(*args)
-    elif action == "watch":
-        watch(*args, tmux, indicator)
+    args = sys.argv[1:]
+    if args == ["start"]:
+        start()
+    elif len(args) == 2 and args[0] == "stop":
+        stop(args[1])
+    elif len(args) == 2 and args[0] == "watch":
+        watch(args[1])
+    else:
+        sys.exit(__doc__.strip())
