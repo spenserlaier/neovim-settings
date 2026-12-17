@@ -41,7 +41,7 @@ that preference itself. Its default expression editor does not use these files.
 Other CLIs with their own input editors may need their own vi-mode setting.
 
 Repository fzf pickers share `fish/functions/vi_fzf.fish`: bare `nvim`, `rgi`,
-`fdi`, directory session creation, and the tmux session/window pickers. They
+`fdi`, `opi`, directory session creation, and the tmux session/window pickers. They
 start in insert mode. Escape enters normal mode, where `j`/`k` move down/up;
 `i` or `/` resumes typing. Normal mode hides the input while preserving the
 query and results; the border shows the mode. Escape in normal mode cancels.
@@ -61,6 +61,14 @@ Ctrl-/ toggles previews, which move below the results in narrow terminals.
 `fdi` shares the filename preview, while standalone `fdi` and `rgi` keep Enter
 for printing a result and Ctrl-O for opening it. Passing arguments to `nvim`
 continues to invoke the editor directly.
+
+`opi` fuzzy-finds PDF, EPUB, DjVu, MOBI, and CBZ files under the current
+directory and opens them with the system default viewer (`open` on macOS,
+`xdg-open` on Linux), so titles with spaces or quotes need no escaping. Enter
+opens the highlighted file and keeps the picker open; Tab marks several files
+for one Enter. The preview shows a PDF's metadata and first pages as text.
+Arguments become the initial query. `scripts/test-opi.py` drives it in a
+pseudo-terminal with stub openers.
 
 `jjr` reviews the current Jujutsu change in a file picker with diff previews.
 Run `jjr -H` (or `jjr --hunks`) to start with individual hunks instead;
