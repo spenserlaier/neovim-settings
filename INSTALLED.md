@@ -21,7 +21,6 @@ Commands written in this repository, including Fish functions.
 | `jjr` | Review the current jj change by file or hunk, with diff previews (jjr -h) | `home/common.nix`, `scripts/jjr.py` |
 | `ls` | eza with icons and clickable links | `fish/interactive.fish` |
 | `nvim` | Bare: pick a file (recent first) to open; with arguments: plain nvim | `fish/interactive.fish` |
-| `nvimvenv` | Run nvim inside the active Python virtualenv | `fish/functions/nvimvenv.fish` |
 | `opencode-local` | OpenCode using the desktop's Ollama model over an SSH tunnel | `home/opencode.nix`, `scripts/opencode-local.sh` |
 | `opi` | Fuzzy-find documents and open them in the default viewer | `fish/functions/opi.fish` |
 | `rgi` | Interactive ripgrep with fzf + bat preview | `fish/interactive.fish` |
@@ -172,7 +171,6 @@ Each is a read-only link into the Nix store; edit the repository copy instead.
 - `~/.config/atuin/config.toml`
 - `~/.config/fish/config.fish`
 - `~/.config/fish/functions/codex.fish`
-- `~/.config/fish/functions/nvimvenv.fish`
 - `~/.config/fish/functions/opi.fish`
 - `~/.config/fish/functions/vi_fzf.fish`
 - `~/.config/fish/functions/y.fish`

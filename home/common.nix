@@ -134,6 +134,9 @@ in
       withNodeJs = false;
       withPython3 = false;
       withRuby = false;
+      # nvim/ supplies init.lua, so pass Home Manager's generated settings (which
+      # disable the providers above) through the wrapper rather than a second init.lua.
+      sideloadInitLua = true;
       plugins = [
         (pkgs.vimPlugins.nvim-treesitter.withPlugins (parsers: with parsers; [
           bash
@@ -208,7 +211,6 @@ in
 
   xdg.configFile = {
     "fish/functions/vi_fzf.fish".source = ../fish/functions/vi_fzf.fish;
-    "fish/functions/nvimvenv.fish".source = ../fish/functions/nvimvenv.fish;
     "fish/functions/opi.fish".source = ../fish/functions/opi.fish;
     "fish/tmux-sessionizer.fish" = {
       source = ../fish/tmux-sessionizer.fish;
