@@ -395,6 +395,13 @@ is linked into `~/.local/share/applications` with an absolute `Exec` path,
 because Fedora's desktop session may not include the Nix profile in `PATH` or
 `XDG_DATA_DIRS`.
 
+Activation makes Sioyek the default viewer, so anything opened through `open`
+or `xdg-open` reaches it. On Linux, `xdg-mime` assigns PDF and EPUB in
+`~/.config/mimeapps.list`. On macOS, `duti` assigns PDF; Sioyek's bundle does
+not claim EPUB, which keeps the system default. Remove any separately installed
+`/Applications/sioyek.app`: it shares the bundle identifier
+`info.sioyek.sioyek`, so macOS may open either copy.
+
 ### Desktop keyboard configuration
 
 The `spenser@linux-kde` target imports pinned Plasma Manager and `home/kde.nix`.

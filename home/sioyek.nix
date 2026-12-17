@@ -39,4 +39,28 @@ in
   xdg.dataFile."applications/sioyek.desktop" = lib.mkIf isLinux {
     source = "${sioyek}/share/applications/sioyek.desktop";
   };
+
+  # Make Sioyek the system default, so `open` / `xdg-open` (Yazi, opi, Kitty
+  # links) all reach it. The macOS bundle claims only PDF; EPUB keeps the
+  # system default there. Failures warn rather than abort activation.
+  home.activation.sioyekDefaultViewer =
+    lib.hm.dag.entryAfter ([ "linkGeneration" ] ++ lib.optional (!isLinux) "copyApps")
+      (
+        if isLinux then
+          ''
+            run ${pkgs.xdg-utils}/bin/xdg-mime default sioyek.desktop \
+              application/pdf application/epub+zip \
+              || warnEcho "Could not make Sioyek the default PDF and EPUB viewer."
+          ''
+        else
+          ''
+            app="$HOME/Applications/Home Manager Apps/sioyek.app"
+            if [[ -d "$app" ]]; then
+              run /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app" \
+                || warnEcho "Could not register $app with Launch Services."
+            fi
+            run ${lib.getExe pkgs.duti} -s info.sioyek.sioyek com.adobe.pdf all \
+              || warnEcho "Could not make Sioyek the default PDF viewer."
+          ''
+      );
 }
