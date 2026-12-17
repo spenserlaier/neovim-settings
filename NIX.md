@@ -364,6 +364,28 @@ there without changing the managed configuration. To persist intentional
 plugin version changes in the setup, copy that runtime lockfile back to the
 repository before rebuilding. Later activations preserve the runtime lockfile.
 
+### Graphics drivers for Nix programs on Linux
+
+Programs built by Nix cannot load the host distribution's OpenGL drivers on
+their own. On Linux, `targets.genericLinux.gpu` links Nix's Mesa drivers to
+`/run/opengl-driver`, which Nix-built programs search. After the first
+activation on each Linux host, run the setup command once:
+
+```sh
+sudo "$(command -v non-nixos-gpu-setup)"
+```
+
+It installs a `systemd-tmpfiles` rule that recreates the link at every boot.
+Activation prints a reminder when the host is not set up, or when a Nixpkgs
+update changes the drivers and the command must be run again. After a reboot,
+confirm that `/run/opengl-driver` exists; on Bazzite this also confirms `/nix`
+is mounted before the boot-time rule runs.
+
+Mesa covers AMD and Intel graphics. The proprietary Nvidia driver is not
+configured: its Nix libraries would need pinning to the host's exact driver
+version, and every host driver update would break them. Programs that need
+OpenGL can use Mesa's CPU renderer on Nvidia hosts instead.
+
 ### Desktop keyboard configuration
 
 The `spenser@linux-kde` target imports pinned Plasma Manager and `home/kde.nix`.
