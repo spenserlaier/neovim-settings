@@ -198,6 +198,11 @@ and keeps the search query. Deleting the current session switches to another
 session first and closes the picker; deleting the last session leaves tmux,
 with an additional warning in the confirmation.
 
+Yazi is the terminal file manager, configured from `yazi/yazi.toml`. Run `y`
+rather than `yazi` so the shell changes to Yazi's directory on quit. Enter opens
+non-text files with the system default application. Yazi enables tmux
+passthrough for its own pane, so image and PDF previews work inside tmux.
+
 Home Manager links the repository's Kitty configuration into `~/.config/kitty`.
 On Linux, install Kitty through the host package manager (`sudo dnf install kitty`
 on Fedora) so it uses the host graphics stack. Thunderbird is installed by Home

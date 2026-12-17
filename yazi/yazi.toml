@@ -1,0 +1,9 @@
+# Settings layered over Yazi's defaults. Home Manager reads this file into
+# programs.yazi.settings; it is not linked into ~/.config/yazi directly.
+#
+# Yazi's default opener sends non-text files to `open` (macOS) or `xdg-open`
+# (Linux), so PDFs and EPUBs open in the system default viewer (Sioyek).
+
+[mgr]
+# Order "Chapter 2" before "Chapter 10".
+sort_by = "natural"

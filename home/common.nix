@@ -64,7 +64,6 @@
     tree
     tree-sitter
     unzip
-    yazi
     zoxide
   ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
     pkgs.thunderbird
@@ -190,6 +189,13 @@
         resurrect
         continuum
       ];
+    };
+
+    # File manager; `y` opens it and changes to the last directory on quit.
+    yazi = {
+      enable = true;
+      enableFishIntegration = true;
+      settings = builtins.fromTOML (builtins.readFile ../yazi/yazi.toml);
     };
   };
 
