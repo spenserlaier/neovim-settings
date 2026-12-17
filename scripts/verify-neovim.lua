@@ -1,6 +1,9 @@
 vim.cmd.packloadall()
 
-assert(loadfile('nvim/init.lua'), 'nvim/init.lua contains a Lua syntax error')
+for _, file in ipairs(vim.fn.glob('nvim/**/*.lua', true, true)) do
+  local ok, err = loadfile(file)
+  assert(ok, err)
+end
 assert(pcall(require, 'nvim-treesitter'), 'nvim-treesitter is not available')
 
 local parsers = {

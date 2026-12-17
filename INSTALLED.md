@@ -152,7 +152,7 @@ Nix-managed, and the tools on Neovim's PATH; Lazy installs the rest on first lau
 
 **Tree-sitter parsers (Nix):** bash, c, diff, fish, html, htmldjango, javascript, lua, markdown, markdown_inline, python, racket, tsx, typescript, yaml
 
-**Plugins from Lazy** (`nvim/lazy-lock.json`): LuaSnip, blink.cmp, catppuccin, conform.nvim, dracula.nvim, fidget.nvim, flash.nvim, friendly-snippets, gitsigns.nvim, gruvbox.nvim, guess-indent.nvim, hackthebox.vim, harpoon, indent-blankline.nvim, kanagawa.nvim, lazy.nvim, lazydev.nvim, mini.nvim, neo-tree.nvim, neogen, nightfox.nvim, nord.nvim, nui.nvim, nvim-autopairs, nvim-lint, nvim-lspconfig, nvim-surround, nvim-treesitter-context, nvim-treesitter-textobjects, nvim-web-devicons, oil.nvim, onedark.nvim, papercolor-theme, plenary.nvim, telescope-fzf-native.nvim, telescope-ui-select.nvim, telescope.nvim, themery.nvim, todo-comments.nvim, tokyonight.nvim, vim-colorschemes, vim-matchup, vim-tmux-navigator, which-key.nvim
+**Plugins from Lazy** (`nvim/lazy-lock.json`): LuaSnip, blink.cmp, catppuccin, conform.nvim, dracula.nvim, fidget.nvim, flash.nvim, friendly-snippets, gitsigns.nvim, gruvbox.nvim, guess-indent.nvim, harpoon, indent-blankline.nvim, kanagawa.nvim, lazy.nvim, lazydev.nvim, mini.nvim, neogen, nightfox.nvim, nvim-autopairs, nvim-lint, nvim-lspconfig, nvim-surround, nvim-treesitter-context, nvim-treesitter-textobjects, nvim-web-devicons, oil.nvim, plenary.nvim, telescope-fzf-native.nvim, telescope-ui-select.nvim, telescope.nvim, todo-comments.nvim, tokyonight.nvim, vim-matchup, vim-tmux-navigator, which-key.nvim
 
 ### Language servers and tools on Neovim's PATH
 

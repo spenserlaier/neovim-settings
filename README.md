@@ -91,7 +91,8 @@ that git already tracks, which misses jj working-copy changes and new files.
 | Fish: aliases, `nvim`/`rgi`/`fdi` pickers, key bindings | `fish/interactive.fish` |
 | Fish functions installed on their own (`opi`, `vi_fzf`, …) | `fish/functions/` (and list them in `home/common.nix`) |
 | tmux settings and shortcuts | `tmux/common.conf`; its pickers are `fish/tmux-*.fish` |
-| Neovim | `nvim/init.lua`; helper modules in `nvim/lua/` |
+| Neovim settings and keymaps | `nvim/lua/config/` |
+| Neovim plugins (one file per topic: lsp, telescope, git, …) | `nvim/lua/plugins/` ([docs/neovim.md](docs/neovim.md#where-things-are)) |
 | Neovim language servers and Tree-sitter parsers | `programs.neovim` in `home/common.nix` |
 | Prompt | `starship/starship.toml` |
 | jj aliases and settings | `jujutsu/.jjconfig.toml` |
