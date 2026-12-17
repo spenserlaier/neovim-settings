@@ -1,107 +1,122 @@
 #!/usr/bin/env bash
+# Set up or update this machine: install Nix if it's missing, then apply the
+# Home Manager configuration for this kind of machine. Safe to rerun; it is also
+# how to apply changes. Details: docs/install.md.
+#
+# Usage: ./install.sh [--dry-run]
+#   --dry-run  print what activation would change, without changing anything.
+#              Worth doing first on a machine that has older dotfiles.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/home-target.sh
+source "$repo_root/scripts/home-target.sh"
 
-case "$(uname -s)-$(uname -m)" in
-  Darwin-arm64)
-    home_target='spenser@macos'
-    nix_install_args=()
-    ;;
-  Linux-x86_64)
-    home_target='spenser@linux'
-    if [[ ":${XDG_CURRENT_DESKTOP:-}:" == *:KDE:* ]]; then
-      home_target='spenser@linux-kde'
-    fi
-    nix_install_args=(--daemon)
-    ;;
-  *)
-    echo "Unsupported installation host: $(uname -s)-$(uname -m)" >&2
-    exit 1
-    ;;
-esac
-
-is_bazzite=false
-if [[ "$home_target" == spenser@linux* && -r /etc/os-release ]]; then
-  # shellcheck disable=SC1091
-  source /etc/os-release
-  if [[ "${ID:-}" == bazzite || "${VARIANT_ID:-}" == bazzite ]]; then
-    is_bazzite=true
-  fi
-fi
-
-# An existing installation may not be on PATH until a new login shell starts.
 nix_profile='/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh'
-if ! command -v nix >/dev/null 2>&1 && [[ -r "$nix_profile" ]]; then
-  # shellcheck disable=SC1090
-  source "$nix_profile"
-fi
 
-if [[ "$is_bazzite" == true ]]; then
-  if ! command -v nix >/dev/null 2>&1; then
-    echo 'Bazzite requires the Determinate ostree Nix installation before Home Manager activation.' >&2
-    echo 'Follow the Bazzite instructions in docs/install.md; the ordinary multi-user installer is not suitable here.' >&2
-    exit 1
+main() {
+  local dry_run=false
+  case "${1:-}" in
+    '') ;;
+    --dry-run) dry_run=true ;;
+    *)
+      echo 'Usage: ./install.sh [--dry-run]' >&2
+      exit 2
+      ;;
+  esac
+
+  local target
+  target="$(home_target)"
+
+  load_nix
+  if is_bazzite; then
+    check_bazzite_nix
+  elif ! have_nix; then
+    install_nix
   fi
+  activate "$target" "$dry_run"
+}
 
-  nix_mount="$(findmnt -n -T /nix -o TARGET 2>/dev/null || true)"
-  nix_mount_options="$(findmnt -n -T /nix -o OPTIONS 2>/dev/null || true)"
-  if [[ "$nix_mount" != /nix || ",${nix_mount_options}," != *,rw,* || ! /nix -ef /var/home/nix ]]; then
-    echo 'Bazzite needs a writable host /nix mount backed by /var/home/nix.' >&2
-    echo 'Check nix.mount and the Determinate ostree installation before activating Home Manager.' >&2
-    exit 1
-  fi
+have_nix() {
+  command -v nix >/dev/null 2>&1
+}
 
-  "$repo_root/verify.sh"
-  flake_attr="path:$repo_root#homeConfigurations.\"$home_target\".activationPackage"
-  generation="$(nix build --no-link --print-out-paths "$flake_attr" | tail -n 1)"
-  DRY_RUN=1 "$generation/activate"
-  env -u DRY_RUN "$generation/activate"
-  echo "Home Manager configuration activated: $home_target"
-  exit 0
-fi
-
-if ! command -v nix >/dev/null 2>&1; then
-  selinux_enabled=false
-  if [[ "$home_target" == spenser@linux* ]]; then
-    if command -v selinuxenabled >/dev/null 2>&1; then
-      if selinuxenabled; then
-        selinux_enabled=true
-      fi
-    elif [[ -e /sys/fs/selinux/enforce ]]; then
-      # This file exists in both enforcing and permissive mode.
-      selinux_enabled=true
-    fi
-  fi
-
-  if [[ "$selinux_enabled" == true ]]; then
-    echo 'Installing Nix using the SELinux-compatible Determinate installer...'
-    curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix |
-      sh -s -- install
-  else
-    echo 'Installing Nix using the official multi-user installer...'
-    curl --proto '=https' --tlsv1.2 -sSf -L https://nixos.org/nix/install |
-      sh -s -- "${nix_install_args[@]}"
-  fi
-
-  if [[ -r "$nix_profile" ]]; then
+# A Nix installed earlier may not be on PATH until a new login shell starts.
+load_nix() {
+  if ! have_nix && [[ -r "$nix_profile" ]]; then
     # shellcheck disable=SC1090
     source "$nix_profile"
   fi
-fi
+}
 
-if ! command -v nix >/dev/null 2>&1; then
-  echo 'Nix was installed, but is not available in this shell.' >&2
-  echo 'Open a new shell and run ./install.sh again.' >&2
-  exit 1
-fi
+is_bazzite() {
+  [[ "$(uname -s)" == Linux && -r /etc/os-release ]] || return 1
+  # shellcheck disable=SC1091
+  (source /etc/os-release && [[ "${ID:-}" == bazzite || "${VARIANT_ID:-}" == bazzite ]])
+}
 
-flake="path:$repo_root#$home_target"
+# Bazzite's root filesystem is read-only, so Nix needs a special installation
+# (docs/install.md#bazzite) that the normal installers can't do. Only check it.
+check_bazzite_nix() {
+  if ! have_nix; then
+    echo 'Bazzite needs Nix installed by hand first: see docs/install.md#bazzite.' >&2
+    exit 1
+  fi
+  local mount options
+  mount="$(findmnt -n -T /nix -o TARGET 2>/dev/null || true)"
+  options="$(findmnt -n -T /nix -o OPTIONS 2>/dev/null || true)"
+  if [[ "$mount" != /nix || ",$options," != *,rw,* || ! /nix -ef /var/home/nix ]]; then
+    echo 'Bazzite needs a writable /nix mount backed by /var/home/nix.' >&2
+    echo 'Check nix.mount and the Nix installation (docs/install.md#bazzite).' >&2
+    exit 1
+  fi
+}
 
-if command -v home-manager >/dev/null 2>&1; then
-  home-manager switch --flake "$flake"
-else
-  nix run home-manager/master -- switch --flake "$flake"
-fi
+install_nix() {
+  if selinux_enabled; then
+    # Determinate's installer also installs the SELinux policy Nix needs.
+    echo 'Installing Nix with the SELinux-compatible Determinate installer...'
+    curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix |
+      sh -s -- install
+  else
+    echo 'Installing Nix with the official multi-user installer...'
+    local mode=--daemon # multi-user; the macOS installer always is
+    [[ "$(uname -s)" == Darwin ]] && mode=''
+    curl --proto '=https' --tlsv1.2 -sSf -L https://nixos.org/nix/install |
+      sh -s -- ${mode:+"$mode"}
+  fi
 
-echo "Home Manager configuration activated: $home_target"
+  load_nix
+  if ! have_nix; then
+    echo 'Nix was installed, but is not available in this shell.' >&2
+    echo 'Open a new shell and run ./install.sh again.' >&2
+    exit 1
+  fi
+}
+
+# True on Linux with SELinux enforcing or permissive (the file exists in both).
+selinux_enabled() {
+  [[ "$(uname -s)" == Linux ]] || return 1
+  if command -v selinuxenabled >/dev/null 2>&1; then
+    selinuxenabled
+  else
+    [[ -e /sys/fs/selinux/enforce ]]
+  fi
+}
+
+activate() {
+  local target="$1" dry_run="$2"
+  # The first run has no home-manager command yet, so run it from its flake.
+  local home_manager=(home-manager)
+  command -v home-manager >/dev/null 2>&1 || home_manager=(nix run home-manager/master --)
+
+  if [[ "$dry_run" == true ]]; then
+    "${home_manager[@]}" switch -n --flake "path:$repo_root#$target"
+    echo "Dry run only; nothing was changed. Target: $target"
+  else
+    "${home_manager[@]}" switch --flake "path:$repo_root#$target"
+    echo "Home Manager configuration activated: $target"
+  fi
+}
+
+main "$@"

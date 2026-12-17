@@ -60,7 +60,8 @@ to the steps in [docs/install.md](docs/install.md#bazzite).
 
 - **Existing config files:** if Home Manager reports that a file such as
   `~/.config/fish/config.fish` is in the way, move it aside and rerun
-  `./install.sh`.
+  `./install.sh`. On a machine with older dotfiles, `./install.sh --dry-run`
+  first shows what would change.
 - **Shell:** Kitty and tmux start Fish themselves, so the login shell can stay
   as it is.
 - **Neovim:** the first `nvim` launch downloads the remaining plugins. This

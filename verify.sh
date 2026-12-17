@@ -1,35 +1,25 @@
 #!/usr/bin/env bash
+# Check the configuration before committing. Changes nothing outside the Nix
+# store: it evaluates every target, checks INSTALLED.md is current, builds this
+# machine's target, and tests Neovim against that build. The scripts/test-*.py
+# tests are separate (see README.md).
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$repo_root"
+cd "$(dirname "${BASH_SOURCE[0]}")"
+# shellcheck source=scripts/home-target.sh
+source scripts/home-target.sh
 
 echo "Evaluating Home Manager targets..."
-nix eval --raw 'path:.#homeConfigurations."spenser@macos".activationPackage.drvPath' >/dev/null
-nix eval --raw 'path:.#homeConfigurations."spenser@linux".activationPackage.drvPath' >/dev/null
-nix eval --raw 'path:.#homeConfigurations."spenser@linux-kde".activationPackage.drvPath' >/dev/null
+for target in spenser@macos spenser@linux spenser@linux-kde; do
+  nix eval --raw "path:.#homeConfigurations.\"$target\".activationPackage.drvPath" >/dev/null
+done
 
 echo "Checking INSTALLED.md matches the configuration..."
 python3 scripts/inventory.py --check
 
-case "$(uname -s)-$(uname -m)" in
-  Darwin-arm64)
-    home_target='spenser@macos'
-    ;;
-  Linux-x86_64)
-    home_target='spenser@linux'
-    if [[ ":${XDG_CURRENT_DESKTOP:-}:" == *:KDE:* ]]; then
-      home_target='spenser@linux-kde'
-    fi
-    ;;
-  *)
-    echo "Unsupported verification host: $(uname -s)-$(uname -m)" >&2
-    exit 1
-    ;;
-esac
-
-echo "Building $home_target without creating a result symlink..."
-generation="$({ nix build --no-link --print-out-paths "path:.#homeConfigurations.\"$home_target\".activationPackage"; } | tail -n 1)"
+target="$(home_target)"
+echo "Building $target without creating a result symlink..."
+generation="$(nix build --no-link --print-out-paths "path:.#homeConfigurations.\"$target\".activationPackage" | tail -n 1)"
 
 echo "Checking tracked data files..."
 jq empty nvim/lazy-lock.json

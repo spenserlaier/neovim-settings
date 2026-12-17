@@ -5,17 +5,19 @@ This page has the details and the special cases.
 
 ## What `install.sh` does
 
-1. Picks the target from the machine: `spenser@macos` on Apple Silicon,
-   `spenser@linux-kde` on x86-64 Linux when `XDG_CURRENT_DESKTOP` contains
-   `KDE`, otherwise `spenser@linux`.
+1. Picks the target from the machine (`scripts/home-target.sh`, shared with
+   `verify.sh`): `spenser@macos` on Apple Silicon, `spenser@linux-kde` on x86-64
+   Linux when `XDG_CURRENT_DESKTOP` contains `KDE`, otherwise `spenser@linux`.
 2. Installs Nix if it is missing:
    - Linux with SELinux (enforcing or permissive): the Determinate installer,
      which includes the SELinux policy.
+   - Bazzite: never; it only checks the hand-made setup (see below).
    - Everything else: the official multi-user installer.
 3. Runs `home-manager switch` for the target. The first run bootstraps Home
    Manager with `nix run`; later runs use the installed `home-manager`.
 
 It is safe to rerun at any time; that is also the easiest way to apply changes.
+`./install.sh --dry-run` prints what step 3 would do without changing anything.
 
 To pick a target yourself (for example over SSH, where `XDG_CURRENT_DESKTOP` is
 unset):
@@ -26,12 +28,15 @@ home-manager switch --flake 'path:.#spenser@linux-kde'
 
 ## When activation complains about existing files
 
-Home Manager refuses to overwrite files it doesn't own. Move the named file
-aside (keep it until the new setup works) and rerun `./install.sh`.
+Home Manager checks for files in the way before it changes anything, and
+refuses to overwrite files it doesn't own. Move the named file aside (keep it
+until the new setup works) and rerun `./install.sh`.
 
-Watch for old symlinks from `~/.config/fish` or `~/.config/kitty` into this
-checkout: move those before activating, or Home Manager can end up writing
-through them into the repository.
+One case it can't catch: an old symlink such as `~/.config/fish` pointing into
+this checkout. Home Manager would follow it and write into the repository.
+On a machine with older dotfiles, move such links aside first, and use
+`./install.sh --dry-run` to look over the planned changes before the first
+real run.
 
 ## Linux: graphics drivers for Nix programs
 
@@ -71,9 +76,9 @@ anything else. `install.sh` checks for this and stops if it is missing.
 
 3. Reboot and check: `/nix` is mounted read-write from `/var/home/nix`,
    `nix --version` works, and `nix run nixpkgs#hello` succeeds.
-4. Run `./install.sh`. On Bazzite it runs `./verify.sh`, builds the generation,
-   does a dry run of activation, and only then activates. If the dry run reports
-   collisions, move those files aside and rerun.
+4. Run `./install.sh` (after `./install.sh --dry-run` if the machine has older
+   dotfiles). On Bazzite it checks the `/nix` mount and refuses to install Nix
+   itself; otherwise it works as on any other machine.
 
 Fish puts `~/.nix-profile/bin` first in `PATH`, so new shells use the managed
 tools even if the desktop session still has older paths.
