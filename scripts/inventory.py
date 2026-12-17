@@ -131,11 +131,11 @@ def jj_alias_descriptions() -> dict[str, str]:
     return descriptions
 
 
-def tmux_shortcuts() -> list[tuple[str, str, str]]:
+def shortcuts(path: str, kind: str) -> list[tuple[str, str, str]]:
     spec = importlib.util.spec_from_file_location("cheat_sheet", REPO / "scripts/cheat-sheet.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.entries(REPO / "tmux/common.conf")
+    return module.entries(REPO / path, kind)
 
 
 def defined_in(command: str) -> str:
@@ -195,10 +195,14 @@ def render(evaluations: dict[str, dict], problems: Problems) -> str:
             problems.append(f"jujutsu/.jjconfig.toml: alias {name} needs a comment above it")
         out.append(f"- `jj {name}`: {summary(descriptions.get(name) or '')}")
 
-    out += ["", "## tmux shortcuts", "",
-            "Annotated with `CHEAT_SHEET_ENTRY` in `tmux/common.conf`; `cheat-sheet` prints the same list.", ""]
+    out += ["", "## Shortcuts", "",
+            "Bindings annotated with `CHEAT_SHEET_ENTRY`; `cheat-sheet` prints the same lists.",
+            "", "### tmux", "", "From `tmux/common.conf`.", ""]
     out += table(["Group", "Keys", "Action"],
-                 [[group, f"`{keys}`", summary(action)] for group, keys, action in tmux_shortcuts()])
+                 [[group, f"`{keys}`", summary(action)] for group, keys, action in shortcuts("tmux/common.conf", "tmux")])
+    out += ["", "### Fish shell", "", "From `fish/interactive.fish`.", ""]
+    out += table(["Group", "Keys", "Action"],
+                 [[group, f"`{keys}`", summary(action)] for group, keys, action in shortcuts("fish/interactive.fish", "fish")])
 
     # Packages ---------------------------------------------------------------
     programs = collect(evaluations, lambda d: d["programs"])

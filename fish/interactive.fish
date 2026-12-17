@@ -211,11 +211,15 @@ end
 
 # Match the tmux prefix shortcuts when starting from a plain Fish shell.
 for mode in insert default
+    # CHEAT_SHEET_ENTRY: tmux | Attach to an existing session (outside tmux)
     bind -M $mode \caf '__tmux_sessionizer --sessions'
+    # CHEAT_SHEET_ENTRY: tmux | Pick a directory and open or create its session (outside tmux)
     bind -M $mode \caF __tmux_sessionizer
 end
 
+# CHEAT_SHEET_ENTRY: Editing | Atuin history search on an empty line, completion otherwise
 bind -M insert \t __atuin_or_complete
+# CHEAT_SHEET_ENTRY: Editing | Accept the gray autosuggestion
 bind -M insert \cn accept-autosuggestion
 set -gx CARAPACE_BRIDGES 'zsh,fish,bash,inshellisense'
 set -gx CARAPACE_EXCLUDES jj

@@ -41,8 +41,8 @@ in
   home.packages = with pkgs; [
     bat
     carapace
-    (repoCommand "Print selected tmux shortcuts" (writeShellScriptBin "cheat-sheet" ''
-      exec ${python3}/bin/python3 ${../scripts/cheat-sheet.py} ${../tmux/common.conf} "$@"
+    (repoCommand "Print selected tmux and Fish shortcuts (cheat-sheet tmux|fish for one)" (writeShellScriptBin "cheat-sheet" ''
+      exec ${python3}/bin/python3 ${../scripts/cheat-sheet.py} ${../tmux/common.conf} ${../fish/interactive.fish} "$@"
     ''))
     clang
     clang-tools

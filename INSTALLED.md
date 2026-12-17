@@ -14,7 +14,7 @@ Commands written in this repository, including Fish functions.
 
 | Command | What it does | Defined in |
 |---|---|---|
-| `cheat-sheet` | Print selected tmux shortcuts | `home/common.nix`, `scripts/cheat-sheet.py` |
+| `cheat-sheet` | Print selected tmux and Fish shortcuts (cheat-sheet tmux\|fish for one) | `home/common.nix`, `scripts/cheat-sheet.py` |
 | `codex` | Codex CLI, reporting its state to the tmux status bar | `fish/functions/codex.fish` |
 | `fdi` | Fuzzy file picker with fzf + bat preview | `fish/interactive.fish` |
 | `jj-remote-prompt` | Starship helper: print the nearby remote jj bookmarks row | `home/common.nix`, `starship/jj-remote-prompt.py` |
@@ -40,9 +40,13 @@ From `jujutsu/.jjconfig.toml`.
 - `jj recent`: Show the 10 most recent commits that have bookmarks
 - `jj stacks`: Show workspace stacks with their immediate base commits
 
-## tmux shortcuts
+## Shortcuts
 
-Annotated with `CHEAT_SHEET_ENTRY` in `tmux/common.conf`; `cheat-sheet` prints the same list.
+Bindings annotated with `CHEAT_SHEET_ENTRY`; `cheat-sheet` prints the same lists.
+
+### tmux
+
+From `tmux/common.conf`.
 
 | Group | Keys | Action |
 |---|---|---|
@@ -62,6 +66,17 @@ Annotated with `CHEAT_SHEET_ENTRY` in `tmux/common.conf`; `cheat-sheet` prints t
 | Windows | `Ctrl-a p` | Previous window (repeat p without another prefix) |
 | Windows | `Ctrl-a Left` | Move the current window left (repeat Left without another prefix) |
 | Windows | `Ctrl-a Right` | Move the current window right (repeat Right without another prefix) |
+
+### Fish shell
+
+From `fish/interactive.fish`.
+
+| Group | Keys | Action |
+|---|---|---|
+| tmux | `Ctrl-a f` | Attach to an existing session (outside tmux) |
+| tmux | `Ctrl-a F` | Pick a directory and open or create its session (outside tmux) |
+| Editing | `Tab` | Atuin history search on an empty line, completion otherwise |
+| Editing | `Ctrl-n` | Accept the gray autosuggestion |
 
 ## Packages
 

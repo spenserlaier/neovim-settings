@@ -77,7 +77,7 @@ to the steps in [NIX.md](NIX.md#bazzite-x86-64).
 | Check everything before committing | `./verify.sh` |
 | Refresh INSTALLED.md after adding or removing something | `scripts/inventory.py` |
 | Update all packages | `nix flake update`, then apply, then `scripts/inventory.py` |
-| See tmux shortcuts | `cheat-sheet` |
+| See tmux and shell shortcuts | `cheat-sheet` (or `cheat-sheet tmux`, `cheat-sheet fish`) |
 | Keep Neovim plugin updates | After `:Lazy update`, copy `~/.local/share/nvim/lazy-lock.json` to `nvim/lazy-lock.json` |
 
 Flake commands use `path:.` rather than `.`. Otherwise Nix only sees files
