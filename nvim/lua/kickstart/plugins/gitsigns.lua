@@ -1,6 +1,4 @@
--- Adds git related signs to the gutter, as well as utilities for managing changes
--- NOTE: gitsigns is already included in init.lua but contains only the base
--- config. This will add also the recommended keymaps.
+-- Git hunk keymaps. The gutter signs are configured in init.lua.
 
 return {
   {
@@ -33,10 +31,8 @@ return {
         end, { desc = 'Jump to Previous Git [H]unk' })
 
         -- Actions
-        -- Preview the diff of the hunk under cursor (Essential!)
         map('n', '<leader>hp', gitsigns.preview_hunk, { desc = 'Preview Git [H]unk' })
 
-        -- Reset the hunk (Undo changes to this specific block)
         map('n', '<leader>hr', gitsigns.reset_hunk, { desc = '[R]eset Git [H]unk' })
       end,
     },
