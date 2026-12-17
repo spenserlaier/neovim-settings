@@ -386,6 +386,15 @@ configured: its Nix libraries would need pinning to the host's exact driver
 version, and every host driver update would break them. Programs that need
 OpenGL can use Mesa's CPU renderer on Nvidia hosts instead.
 
+Sioyek, the PDF and EPUB viewer, is installed by Home Manager on both
+platforms from `home/sioyek.nix`. On Linux its wrapper checks for the Nvidia
+kernel module (`/sys/module/nvidia`) and, when present, sets
+`LIBGL_ALWAYS_SOFTWARE=1` so Mesa renders on the CPU. MuPDF already rasterizes
+pages on the CPU; OpenGL only composites the finished pages. Its desktop entry
+is linked into `~/.local/share/applications` with an absolute `Exec` path,
+because Fedora's desktop session may not include the Nix profile in `PATH` or
+`XDG_DATA_DIRS`.
+
 ### Desktop keyboard configuration
 
 The `spenser@linux-kde` target imports pinned Plasma Manager and `home/kde.nix`.

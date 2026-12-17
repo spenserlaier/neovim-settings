@@ -1,7 +1,7 @@
 { lib, pkgs, ... }:
 
 {
-  imports = [ ./fonts.nix ./opencode.nix ./tmux-task-indicator.nix ];
+  imports = [ ./fonts.nix ./opencode.nix ./sioyek.nix ./tmux-task-indicator.nix ];
 
   # Keep this at the version used for the first Home Manager activation.
   home.stateVersion = "26.05";
