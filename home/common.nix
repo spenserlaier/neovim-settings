@@ -56,7 +56,6 @@
     jq
     lazygit
     ripgrep
-    ranger
     sd
     tree
     tree-sitter
@@ -220,6 +219,5 @@
     "kitty/open-actions.conf".source = ../kitty/open-actions.conf;
     "kitty/kitty.conf.bak".source = ../kitty/kitty.conf.bak;
     "nvim".source = ../nvim;
-    "ranger".source = ../ranger;
   };
 }

@@ -198,9 +198,6 @@ and keeps the search query. Deleting the current session switches to another
 session first and closes the picker; deleting the last session leaves tmux,
 with an additional warning in the confirmation.
 
-Ranger is installed by Nix, and Home Manager links the repository's existing
-Ranger configuration into `~/.config/ranger`.
-
 Home Manager links the repository's Kitty configuration into `~/.config/kitty`.
 On Linux, install Kitty through the host package manager (`sudo dnf install kitty`
 on Fedora) so it uses the host graphics stack. Thunderbird is installed by Home
